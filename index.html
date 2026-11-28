@@ -696,7 +696,7 @@ function renderPanel(){
 function drawPanel(el){
   if(SS.get("auth")!=="1"){
     el.innerHTML=`<form class="login" id="loginForm"><img src="img/logo.jpg" alt=""><h2>Panel de Martina y Sara</h2><p class="note" style="margin:0">Acceso privado para administrar pedidos y productos.</p>
-    <input class="field" id="lu" placeholder="Usuario" autocomplete="username"><input class="field" id="lp" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="err" id="lerr"></div><button class="btn pri">Ingresar</button></form>`;
+    <input class="field" id="lu" placeholder="Usuario" autocomplete="username"><input class="field" id="lp" type="password" placeholder="Contraseña" autocomplete="current-password"><div class="err" id="lerr"></div><button class="btn pri">Ingresar</button>${!S.api&&!S.remote&&/\.vercel\.app$/.test(location.hostname)?'<p class="note" style="margin:0;color:#b42318">Sin conexión con el servidor: falta conectar el almacenamiento Blob al proyecto en Vercel (Storage → Blob → Connect) y hacer Redeploy. Mientras tanto funciona en modo local.</p>':""}</form>`;
     return;
   }
   const O=S.orders, cnt=s=>O.filter(o=>o.status===s).length;
@@ -801,7 +801,7 @@ document.addEventListener("submit",async e=>{
   else if(f.id==="panelForm"){ const i=$("#panelIn"); const v=i.value.trim(); i.value=""; if(v&&S.panelChat) sendStaff(S.panelChat,v); }
   else if(f.id==="loginForm" && S.api){
     try{ await api("/api/login",{method:"POST",body:JSON.stringify({u:$("#lu").value,p:$("#lp").value})}); SS.set("key",$("#lp").value); SS.set("auth","1"); await pollOrders(true); renderAll(); }
-    catch(e){ $("#lerr").textContent="Usuario o contraseña incorrectos."; }
+    catch(e){ $("#lerr").textContent = e.message==="503" ? "Falta la variable ADMIN_PASSWORD en Vercel (Settings → Environment Variables) y luego Redeploy." : "Usuario o contraseña incorrectos."; }
   }
   else if(f.id==="loginForm"){ if($("#lu").value.trim().toLowerCase()===ADMIN.u && $("#lp").value===ADMIN.p){ SS.set("auth","1"); renderPanel(); } else $("#lerr").textContent="Usuario o contraseña incorrectos."; }
   else if(f.id==="pForm"){
